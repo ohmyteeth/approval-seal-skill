@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確認印の検証</title>
+<style>
+:root {
+  --outer: #1e1e1e; --paper: #101010; --ink: #f0f8ff; --ink-2: #a1a0a0; --rule: #3f3f46; --panel: #252627; --code: #000000;
+  --orange: #ca5100; --orange-text: #f07828; --orange-tint: #301b0d;
+  --blue: #007acc; --blue-active: #005aaa; --blue-text: #28a0f0; --blue-tint: #0d2232; --hover: #b98ad6;
+  --error: #c80000; --error-text: #ff7b7b;
+  --font: -apple-system, "Segoe UI", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", "Noto Sans JP", sans-serif;
+  --mono: Consolas, "Cascadia Mono", "SFMono-Regular", Menlo, "BIZ UDGothic", monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --outer: #e6e6ec; --paper: #f5f5f8; --ink: #1b1b1c; --ink-2: #5c5c63; --rule: #c8c8d2; --panel: #ececf1; --code: #ececf1;
+    --orange-text: #b43c00; --orange-tint: #efded5; --blue-text: #005aaa; --blue-tint: #d8e6f3; --hover: #68217a;
+    --error-text: #c80000; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --outer: #e6e6ec; --paper: #f5f5f8; --ink: #1b1b1c; --ink-2: #5c5c63; --rule: #c8c8d2; --panel: #ececf1; --code: #ececf1;
+  --orange-text: #b43c00; --orange-tint: #efded5; --blue-text: #005aaa; --blue-tint: #d8e6f3; --hover: #68217a;
+  --error-text: #c80000; color-scheme: light;
+}
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--outer); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.8; }
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.45; letter-spacing: 0.02em; }
+code { font-family: var(--mono); font-size: 0.9em; padding: 1px 6px; background: var(--panel); border-radius: 4px; }
+button { font: inherit; padding: 6px 16px; background: var(--blue); color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+:where(button):hover { background: var(--blue-active); }
+
+:has(> .theme-toggle) { position: relative; }
+.theme-toggle { position: absolute; top: 8px; z-index: 10; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; }
+.theme-toggle:hover { background: var(--rule); }
+.theme-toggle:focus-visible { outline: 2px solid var(--blue-text); outline-offset: 2px; }
+.theme-toggle svg { display: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .icon-sun { display: block; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .theme-toggle .icon-sun { display: none; }
+  :root:not([data-theme="dark"]) .theme-toggle .icon-moon { display: block; }
+}
+:root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+:root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+@media print { .theme-toggle { display: none; } }
+
+main { box-sizing: border-box; max-width: 46em; margin: 32px auto; padding: 38px 32px 32px; background: var(--paper); border-radius: 6px; }
+h1 { margin: 0 0 8px; font-size: 1.6rem; }
+.lead { margin: 0 0 24px; color: var(--ink-2); }
+.drop { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 36px 16px; border: 2px dashed var(--rule); border-radius: 6px; background: var(--panel); text-align: center; }
+.drop.over { border-color: var(--blue); background: var(--blue-tint); }
+.drop p { margin: 0; }
+#file { display: none; }
+#results { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
+.result { padding: 12px 16px; border-left: 4px solid var(--rule); border-radius: 4px; background: var(--panel); }
+.result.ok { border-left-color: var(--blue); background: var(--blue-tint); }
+.result.ng { border-left-color: var(--error); }
+.result .head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.badge { font-size: 0.875rem; font-weight: 700; padding: 0 8px; border: 1px solid currentColor; border-radius: 4px; }
+.ok .badge { color: var(--blue-text); }
+.ng .badge { color: var(--error-text); }
+.name { font-weight: 600; word-break: break-all; }
+.why { margin: 4px 0 0; font-size: 0.9375rem; }
+.ng .why { color: var(--error-text); }
+.notes { margin: 28px 0 0; padding: 0 0 0 1.2em; color: var(--ink-2); font-size: 0.875rem; }
+</style>
+</head>
+<body>
+<main>
+<button type="button" class="theme-toggle" id="theme-toggle">
+  <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6z"/></svg>
+</button>
+
+<h1>確認印の検証</h1>
+<p class="lead">「確認済」の印が付いたHTMLファイルが、{NAME}の鍵で押されたもので、押した後に変更されていないかを確かめます。</p>
+
+<div class="drop" id="drop">
+  <p>HTMLファイルをここにドロップ</p>
+  <button type="button" id="pick">ファイルを選ぶ</button>
+  <input type="file" id="file" accept=".html,.htm,text/html" multiple>
+</div>
+
+<ul id="results" aria-live="polite"></ul>
+
+<ul class="notes">
+  <li>検証はこのブラウザの中だけで行います。ファイルはどこにも送信されません。</li>
+  <li>このページに組み込んだ公開鍵（鍵ID <code>{KEYID}</code>）で検証します。文書の中に書かれた鍵の情報は使いません。</li>
+  <li>文字、印の日付や傾き、改行コードなど、印を押した後の変更は1バイトでも検出します。保存し直しただけで改行コードが変わった場合も「一致しません」になります。</li>
+</ul>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var mq = window.matchMedia('(prefers-color-scheme: light)');
+  function current() { return root.getAttribute('data-theme') || (mq.matches ? 'light' : 'dark'); }
+  function label() {
+    var text = current() === 'light' ? 'ダークにする' : 'ライトにする';
+    btn.setAttribute('aria-label', text);
+    btn.setAttribute('title', text);
+  }
+  btn.addEventListener('click', function () {
+    root.setAttribute('data-theme', current() === 'light' ? 'dark' : 'light');
+    label();
+  });
+  if (mq.addEventListener) mq.addEventListener('change', label);
+  label();
+})();
+
+(function () {
+  // scripts/seal_sig.py と同じ公開鍵・同じ手順で検証する
+  var PUBLIC_KEY_B64 = {PUBLIC_KEY_JS};
+  var NAME = {NAME_JS};
+  var PREFIX = 'approval-seal/v1\n';
+  var SIG_RE = /data-seal-sig="([^"]*)"/g;
+
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function hex(buf) { return Array.from(new Uint8Array(buf), function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
+
+  async function verify(bytes) {
+    // 1バイト=1文字で読み、署名欄の位置をバイト単位で求める
+    var raw = '';
+    for (var i = 0; i < bytes.length; i += 8192) raw += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    var matches = Array.from(raw.matchAll(SIG_RE));
+    if (matches.length === 0) return [false, '署名がありません（印のない文書か、署名の入っていない印です）'];
+    if (matches.length > 1) return [false, '印が複数あります（改ざんの可能性があります）'];
+    var m = matches[0], sig;
+    try { sig = b64(m[1]); } catch (e) { return [false, '署名の形式が正しくありません']; }
+    var start = m.index + 'data-seal-sig="'.length, end = start + m[1].length;
+    var canonical = new Uint8Array(bytes.length - m[1].length);
+    canonical.set(bytes.subarray(0, start), 0);
+    canonical.set(bytes.subarray(end), start);
+    var digest = hex(await crypto.subtle.digest('SHA-256', canonical));
+    var msg = new TextEncoder().encode(PREFIX + digest);
+    var key = await crypto.subtle.importKey('raw', b64(PUBLIC_KEY_B64), { name: 'Ed25519' }, false, ['verify']);
+    var ok = await crypto.subtle.verify({ name: 'Ed25519' }, key, sig, msg);
+    if (!ok) return [false, '署名が一致しません。印を押した後に変更されたか、' + NAME + 'の鍵で押された印ではありません'];
+    var text = new TextDecoder('utf-8').decode(bytes);
+    var d = text.match(/class="seal-btn"[^>]*aria-label="[^"]*（(\d{4}年\d{1,2}月\d{1,2}日)）"/);
+    return [true, NAME + 'の鍵で押された印で、押した後の変更はありません' + (d ? '（印の日付：' + d[1] + '）' : '')];
+  }
+
+  var list = document.getElementById('results');
+  function show(name, ok, why) {
+    var li = document.createElement('li');
+    li.className = 'result ' + (ok ? 'ok' : 'ng');
+    var head = document.createElement('div'); head.className = 'head';
+    var badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = ok ? '検証OK' : '検証NG';
+    var n = document.createElement('span'); n.className = 'name'; n.textContent = name;
+    head.append(badge, n);
+    var p = document.createElement('p'); p.className = 'why'; p.textContent = why;
+    li.append(head, p);
+    list.prepend(li);
+  }
+
+  async function handle(files) {
+    for (var f of files) {
+      try {
+        var r = await verify(new Uint8Array(await f.arrayBuffer()));
+        show(f.name, r[0], r[1]);
+      } catch (e) {
+        show(f.name, false, (e && e.name === 'NotSupportedError')
+          ? 'このブラウザは検証に必要な機能（Ed25519）に対応していません。最新のChrome、Safari、Firefoxで開いてください。'
+          : '検証できませんでした：' + (e && e.message ? e.message : e));
+      }
+    }
+  }
+
+  var drop = document.getElementById('drop'), input = document.getElementById('file');
+  document.getElementById('pick').addEventListener('click', function () { input.click(); });
+  input.addEventListener('change', function () { handle(Array.from(input.files)); input.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { handle(Array.from(e.dataTransfer.files)); });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

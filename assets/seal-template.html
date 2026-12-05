@@ -1,0 +1,19 @@
+<!-- approval-seal:start -->
+<button type="button" class="seal-btn" data-seal-key="{KEYID}" data-seal-sig="" aria-label="確認印：{TOOLTIP}（{DATE_LONG}）">
+  <svg class="seal" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <g transform="rotate({ANGLE} 50 50)" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+      <g fill="none" stroke="var(--seal)">
+        <circle cx="50" cy="50" r="46" stroke-width="3.4"/>
+        <line x1="6" y1="37" x2="94" y2="37" stroke-width="1.8"/>
+        <line x1="6" y1="63" x2="94" y2="63" stroke-width="1.8"/>
+      </g>
+      <g fill="var(--seal)" text-anchor="middle" font-weight="700" font-family="'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', Georgia, serif">
+        <text x="50" y="30" font-size="13.5">{LABEL}</text>
+        <text x="50" y="55" font-size="13" letter-spacing="0.3">{DATE_SHORT}</text>
+        <text x="50" y="84" {NAME_ATTRS}>{NAME}</text>
+      </g>
+    </g>
+  </svg>
+  <span class="seal-tip" aria-hidden="true">{TOOLTIP}</span>
+</button>
+<!-- approval-seal:end -->

@@ -1,0 +1,5 @@
+# セットアップで作られる個人用のファイル
+keys/
+config.json
+assets/verify.html
+assets/seal.svg
